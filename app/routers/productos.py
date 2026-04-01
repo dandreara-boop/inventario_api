@@ -19,11 +19,6 @@ from app.services.producto_service import (
 )
 from app.utils.security import require_auth
 
-
-
-
-
-
 router = APIRouter(prefix="/productos", tags=["Productos"])
 
 @router.get("/")
