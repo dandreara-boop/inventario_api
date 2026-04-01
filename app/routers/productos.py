@@ -19,6 +19,11 @@ from app.services.producto_service import (
 )
 from app.utils.security import require_auth
 
+
+
+
+
+
 router = APIRouter(prefix="/productos", tags=["Productos"])
 
 @router.get("/")
@@ -133,27 +138,23 @@ async def importar_productos_csv(
     return resultado
 
 
-@router.get("/exportar-csv")
-def exportar_csv(
-    fecha_desde: date | None = Query(None),
-    fecha_hasta: date | None = Query(None),
+
+@router.get("/exportar-cvs")
+def exportar_productos(
+    fecha_desde: date | None = None,
+    fecha_hasta: date | None = None,
     db: Session = Depends(get_db),
 ):
-    contenido_csv = exportar_productos_csv(
+    csv_bytes = exportar_productos_csv(
         db=db,
         fecha_desde=fecha_desde,
         fecha_hasta=fecha_hasta,
     )
 
-    if fecha_desde or fecha_hasta:
-        nombre_archivo = f"productos_{fecha_desde or 'inicio'}_{fecha_hasta or 'hoy'}.csv"
-    else:
-        nombre_archivo = "productos_completo.csv"
-
     return Response(
-        content=contenido_csv,
-        media_type="text/csv",
+        content=csv_bytes,
+        media_type="text/csv; charset=utf-8",
         headers={
-            "Content-Disposition": f'attachment; filename="{nombre_archivo}"'
+            "Content-Disposition": "attachment; filename=productos.csv"
         },
     )

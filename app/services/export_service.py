@@ -43,7 +43,7 @@ def exportar_productos_csv(
     db: Session,
     fecha_desde: date | None = None,
     fecha_hasta: date | None = None,
-) -> str:
+) -> bytes:
     query = db.query(Producto).order_by(Producto.id.asc())
 
     if fecha_desde:
@@ -55,9 +55,18 @@ def exportar_productos_csv(
     productos = query.all()
 
     output = io.StringIO()
-    writer = csv.writer(output, delimiter=",", lineterminator="\n", quoting=csv.QUOTE_MINIMAL)
+    writer = csv.writer(
+        output,
+        delimiter=";",
+        lineterminator="\n",
+        quoting=csv.QUOTE_MINIMAL,
+    )
+
+    # Le dice a Excel cuál es el separador
+    output.write("sep=;\n")
 
     for producto in productos:
         writer.writerow(producto_to_csv_row(producto))
 
-    return output.getvalue()
+    # UTF-8 con BOM para Excel
+    return output.getvalue().encode("utf-8-sig")
