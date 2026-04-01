@@ -1,23 +1,4 @@
-from sqlalchemy import create_engine
-from sqlalchemy.orm import declarative_base, sessionmaker
-
-from app.config import DB_USER, DB_PASSWORD, DB_HOST, DB_PORT, DB_NAME
-import os
-
-#DATABASE_URL = (
- 
- #   f"postgresql+psycopg2://{DB_USER}:{DB_PASSWORD}@{DB_HOST}:{DB_PORT}/{DB_NAME}"
-#)
-
-#engine = create_engine(DATABASE_URL, echo=True)
-
-DATABASE_URL = os.getenv("DATABASE_URL")
-
-engine = create_engine(DATABASE_URL)
-
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-
-Base = declarative_base()
+from app.config import SessionLocal, Base, engine
 
 
 def get_db():
