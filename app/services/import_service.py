@@ -7,7 +7,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models.producto import Producto
-from app.utils.csv_mapping import CSV_TO_DB_MAPPING
+from app.utils.csv_mapping import CSV_TO_DB_MAPPING, CSV_EXPORT_ORDER
 
 
 DECIMAL_FIELDS = {
@@ -108,10 +108,70 @@ def normalize_row(row: dict) -> dict:
     return normalized
 
 
+def detectar_delimitador(texto: str) -> str:
+    primera_linea = texto.splitlines()[0] if texto.splitlines() else ""
+    if ";" in primera_linea:
+        return ";"
+    return ","
+
+
+def es_fila_encabezado(fila: list[str]) -> bool:
+    if not fila:
+        return False
+
+    columnas_esperadas = set(CSV_EXPORT_ORDER)
+    fila_normalizada = {str(x).strip() for x in fila}
+
+    coincidencias = len(columnas_esperadas.intersection(fila_normalizada))
+    return coincidencias >= max(3, len(columnas_esperadas) // 2)
+
+
+def construir_dict_desde_fila(fila: list[str]) -> dict:
+    row_dict = {}
+
+    for i, csv_column in enumerate(CSV_EXPORT_ORDER):
+        row_dict[csv_column] = fila[i].strip() if i < len(fila) else ""
+
+    return row_dict
+
+
 def importar_csv(db: Session, file_bytes: bytes, replace_all: bool = False) -> dict:
-    decoded = file_bytes.decode("utf-8-sig")
-    csv_file = io.StringIO(decoded)
-    reader = csv.DictReader(csv_file)
+    decoded = file_bytes.decode("utf-8-sig").strip()
+
+    if not decoded:
+        return {
+            "insertados": 0,
+            "actualizados": 0,
+            "errores": ["El archivo CSV está vacío."],
+        }
+
+    lineas = decoded.splitlines()
+
+    # Soporta la línea opcional: sep=;
+    if lineas and lineas[0].strip().lower().startswith("sep="):
+        lineas = lineas[1:]
+
+    if not lineas:
+        return {
+            "insertados": 0,
+            "actualizados": 0,
+            "errores": ["El archivo CSV no contiene filas de datos."],
+        }
+
+    texto_limpio = "\n".join(lineas)
+    delimitador = detectar_delimitador(texto_limpio)
+
+    preview_reader = csv.reader(io.StringIO(texto_limpio), delimiter=delimitador)
+    filas = list(preview_reader)
+
+    if not filas:
+        return {
+            "insertados": 0,
+            "actualizados": 0,
+            "errores": ["No se pudieron leer filas del CSV."],
+        }
+
+    tiene_encabezado = es_fila_encabezado(filas[0])
 
     inserted = 0
     updated = 0
@@ -122,8 +182,25 @@ def importar_csv(db: Session, file_bytes: bytes, replace_all: bool = False) -> d
         db.query(Producto).delete()
         db.commit()
 
-    for row_number, row in enumerate(reader, start=2):
+    if tiene_encabezado:
+        data_rows = filas[1:]
+    else:
+        data_rows = filas
+
+    for row_number, fila in enumerate(data_rows, start=2 if tiene_encabezado else 1):
         try:
+            if not fila or all(not str(c).strip() for c in fila):
+                continue
+
+            if tiene_encabezado:
+                encabezados = filas[0]
+                row = {
+                    str(encabezados[i]).strip(): fila[i].strip() if i < len(fila) else ""
+                    for i in range(len(encabezados))
+                }
+            else:
+                row = construir_dict_desde_fila(fila)
+
             data = normalize_row(row)
 
             codigo_barra = data.get("codigo_barra")
