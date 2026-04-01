@@ -139,7 +139,7 @@ async def importar_productos_csv(
 
 
 
-@router.get("/exportar-cvs")
+@router.get("/exportar")
 def exportar_productos(
     fecha_desde: date | None = None,
     fecha_hasta: date | None = None,
