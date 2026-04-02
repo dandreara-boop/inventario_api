@@ -82,6 +82,7 @@ def crear_producto(db: Session, data):
         return {"error": "duplicate_barcode"}
 
     producto = Producto(**data.model_dump())
+    producto.fecha_modificacion = date.today()
     db.add(producto)
 
     try:
@@ -111,8 +112,12 @@ def actualizar_producto(db: Session, producto_id: int, data):
         if duplicado:
             return {"error": "duplicate_barcode"}
 
+        valores["codigo_barra"] = codigo_nuevo
+
     for key, value in valores.items():
         setattr(producto, key, value)
+
+    producto.fecha_modificacion = date.today()
 
     try:
         db.commit()
