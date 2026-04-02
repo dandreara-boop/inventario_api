@@ -63,7 +63,7 @@ def exportar_productos_csv(
     )
 
     # Le dice a Excel cuál es el separador
-    output.write("sep=;\n")
+    #output.write("sep=;\n")
 
     for producto in productos:
         writer.writerow(producto_to_csv_row(producto))
