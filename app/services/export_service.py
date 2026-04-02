@@ -69,4 +69,4 @@ def exportar_productos_csv(
         writer.writerow(producto_to_csv_row(producto))
 
     # UTF-8 con BOM para Excel
-    return output.getvalue().encode("utf-8-sig")
+    return output.getvalue().encode("utf-8")
