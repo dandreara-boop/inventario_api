@@ -4,3 +4,8 @@ __pycache__/
 *.pyc
 *.pyo
 *.db
+.env.dev
+.env.prod
+.env.production
+.env.prod.backup
+*.env
