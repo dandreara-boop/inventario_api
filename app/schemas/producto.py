@@ -45,6 +45,7 @@ class ProductoOut(BaseModel):
 
 class ProductoCreate(BaseModel):
     codigo_barra: str
+    codigo: Optional[str] = None
     nombre: str
     costo: Decimal
     p_publico_1: Decimal
@@ -54,6 +55,7 @@ class ProductoCreate(BaseModel):
 
 class ProductoUpdate(BaseModel):
     codigo_barra: Optional[str] = None
+    codigo: Optional[str] = None
     nombre: Optional[str] = None
     costo: Optional[Decimal] = None
     p_publico_1: Optional[Decimal] = None

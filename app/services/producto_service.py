@@ -5,6 +5,24 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models.producto import Producto
+from app.models.proveedor import Proveedor
+from app.utils.proveedores import obtener_codigo_proveedor_desde_codigo_producto
+
+
+def completar_proveedor_1_desde_codigo_producto(db: Session, producto: Producto):
+    codigo_proveedor = obtener_codigo_proveedor_desde_codigo_producto(producto.codigo)
+
+    if not codigo_proveedor:
+        return
+
+    proveedor = (
+        db.query(Proveedor)
+        .filter(Proveedor.codigo == codigo_proveedor, Proveedor.activo.is_(True))
+        .first()
+    )
+
+    if proveedor:
+        producto.proveedor_1 = proveedor.nombre
 
 
 def listar_productos(
@@ -82,6 +100,7 @@ def crear_producto(db: Session, data):
         return {"error": "duplicate_barcode"}
 
     producto = Producto(**data.model_dump())
+    completar_proveedor_1_desde_codigo_producto(db, producto)
     producto.fecha_modificacion = date.today()
     db.add(producto)
 
@@ -117,6 +136,7 @@ def actualizar_producto(db: Session, producto_id: int, data):
     for key, value in valores.items():
         setattr(producto, key, value)
 
+    completar_proveedor_1_desde_codigo_producto(db, producto)
     producto.fecha_modificacion = date.today()
 
     try:

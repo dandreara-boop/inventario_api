@@ -7,6 +7,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.models.producto import Producto
+from app.services.producto_service import completar_proveedor_1_desde_codigo_producto
 from app.utils.csv_mapping import CSV_TO_DB_MAPPING, CSV_EXPORT_ORDER
 
 
@@ -229,9 +230,11 @@ def importar_csv(db: Session, file_bytes: bytes, replace_all: bool = False) -> d
             if existente:
                 for key, value in data.items():
                     setattr(existente, key, value)
+                completar_proveedor_1_desde_codigo_producto(db, existente)
                 updated += 1
             else:
                 nuevo = Producto(**data)
+                completar_proveedor_1_desde_codigo_producto(db, nuevo)
                 db.add(nuevo)
                 inserted += 1
 

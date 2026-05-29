@@ -3,11 +3,13 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.routers.productos import router as productos_router
 from app.routers.auth import router as auth_router
+from app.routers.proveedores import router as proveedores_router
 
 from app.config import Base, engine
 
 # 👇 IMPORTAR MODELOS
 from app.models.producto import Producto
+from app.models.proveedor import Proveedor
 
 app = FastAPI(title="Inventario API", version="1.0.0")
 
@@ -24,6 +26,7 @@ app.add_middleware(
 
 app.include_router(auth_router)
 app.include_router(productos_router)
+app.include_router(proveedores_router)
 
 
 @app.get("/")
