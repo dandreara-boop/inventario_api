@@ -43,6 +43,19 @@ class ProductoOut(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+
+class ProductoPublicOut(BaseModel):
+    id: int
+    codigo_barra: str
+    codigo: Optional[str] = None
+    nombre: str
+    proveedor_1: Optional[str] = None
+    p_publico_1: Optional[Decimal] = 0
+    p_publico_2: Optional[Decimal] = 0
+
+    model_config = ConfigDict(from_attributes=True)
+
+
 class ProductoCreate(BaseModel):
     codigo_barra: str
     codigo: Optional[str] = None
@@ -52,7 +65,6 @@ class ProductoCreate(BaseModel):
     p_publico_2: Decimal
     proveedor_1: Optional[str] = None
     fecha_modificacion: date
-
 class ProductoUpdate(BaseModel):
     codigo_barra: Optional[str] = None
     codigo: Optional[str] = None
